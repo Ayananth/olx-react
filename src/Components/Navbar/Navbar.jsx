@@ -87,7 +87,7 @@ theme={
                     renderTrigger={() => (
                                     <div className='relative ml-2'>
                                         <div className='rounded-full bg-[#C5175C] flex items-center justify-center w-12 h-12'>
-                                            <p className='font-bold cursor-pointer text-white'>{user.displayName?.split(' ')[0] }</p>
+                                            <p className='font-bold cursor-pointer text-white'>{user.displayName?.split(' ')[0].slice(0,1) }</p>
                                         </div>
                                     </div>
                     )}>
