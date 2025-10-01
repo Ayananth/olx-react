@@ -45,7 +45,7 @@ const Card = ({items}) => {
             </div>
           </div>
           </Link>
-
+          
         ))}
 
       </div>

@@ -1,58 +1,27 @@
 import React, {useEffect, useState} from "react";
 import Navbar from "../Navbar/Navbar";
 import { ItemsContext } from "../Context/Item";
-import { auth, fetchUserAdsFromFirestore } from "../Firebase/Firebase";
+import { auth, fetchUserAdsFromFirestore, deleteProductFromFirestore } from "../Firebase/Firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { data } from "react-router-dom";
+import Sell from "../Modal/Sell";
+import Login from "../Modal/Login";
 
 
 const MyAds = ()=>{
 
-  const ads2 = [
-    {
-      id: 1,
-      title: 'Keyboard deli',
-      price: '₹ 200',
-      image: 'https://i.rtings.com/assets/products/grP7vfOK/dell-kb216/design-medium.jpg?format=auto',
-      status: 'ACTIVE',
-      fromDate: 'SEP 16, 25',
-      toDate: 'OCT 16, 25',
-      views: '-',
-      likes: 0,
-      isActive: true,
-      message: 'This ad is currently live'
-    },
-    {
-      id: 2,
-      title: 'Logitech wireless keyboard',
-      price: '₹ 600',
-      image: '/api/placeholder/60/60',
-      status: 'EXPIRED',
-      fromDate: 'FEB 27, 25',
-      toDate: 'MAR 29, 25',
-      views: 0,
-      likes: 0,
-      isActive: false,
-      message: 'This ad was expired. If you sold it, please mark it as sold'
-    },
-    {
-      id: 3,
-      title: 'Dell wired keyboard',
-      price: '₹ 300',
-      image: '/api/placeholder/60/60',
-      status: 'EXPIRED',
-      fromDate: 'FEB 27, 25',
-      toDate: 'APR 2, 25',
-      views: 3,
-      likes: 0,
-      isActive: false,
-      message: 'This ad was expired. If you sold it, please mark it as sold'
-    }
-  ];
 
   const [ads, setAds] = useState([])
 
   const [user, loading] = useAuthState(auth);
+
+  const[openModal,setModal] = useState(false)
+  const [openModalSell ,setModalSell] = useState(false)
+
+
+  const toggleModal = ()=>{setModal(!openModal)}
+  const toggleModalSell = () => {setModalSell(!openModalSell)}
+  const itemsCtx =ItemsContext();
  
 
   useEffect(()=>{
@@ -72,12 +41,28 @@ const MyAds = ()=>{
     
   }, [user, loading])
 
+  console.log(ads);
+  ads?console.log("Ad is ther"):console.log("No ads")
+
+
+async function handleDelete(id) {
+  const success = await deleteProductFromFirestore(id);
+  if (success) {
+    const datas = await fetchUserAdsFromFirestore();
+    setAds(datas);
+  }
+}
+
+
+
 
 
 
     return (
         <>
-        <Navbar/>
+     <Navbar toggleModal={toggleModal}   toggleModalSell={toggleModalSell}/>
+     <Login  toggleModal={toggleModal}  status={openModal}/>
+     <Sell setItems={(itemsCtx).setItems} toggleModalSell={toggleModalSell} status={openModalSell}  />
 
         <div  className='p-10 px-5 sm:px-15 md:px-30 lg:px-40 min-h-screen' >
             <h1 className="mb-56">ADS</h1>
@@ -89,7 +74,8 @@ const MyAds = ()=>{
 
       {/* Ads List */}
       <div className="space-y-4">
-        {ads.map((ad) => (
+
+        {ads.length > 0 ? ads.map((ad) => (
           <div
             key={ad.id}
             className={`bg-white rounded-lg shadow-sm border-l-4 overflow-hidden`}
@@ -137,15 +123,14 @@ const MyAds = ()=>{
                   <div className="flex gap-2">
                     {ad.isActive ? (
                       <>
-                        <button className="px-4 py-2 border border-blue-500 text-green-500 rounded hover:bg-blue-50 transition-colors">
-                          Mark as sold
-                        </button>
-                        <button className="px-4 py-2 bg-red-500 text-white rounded hover:bg-blue-600 transition-colors">
+                        <button onClick={()=>handleDelete(ad.id)}
+                        className="px-4 py-2 bg-red-500 text-white rounded hover:bg-blue-600 transition-colors">
                           Delete
                         </button>
                       </>
                     ) : (
-                      <button className="px-4 py-2 bg-red-500 text-white rounded hover:bg-blue-600 transition-colors">
+                      <button onClick={()=>handleDelete(ad.id)}
+                       className="px-4 py-2 bg-red-500 text-white rounded hover:bg-blue-600 transition-colors">
                         Delete
                       </button>
                     )}
@@ -166,7 +151,11 @@ const MyAds = ()=>{
               </div>
             </div>
           </div>
-        ))}
+        ))
+        :
+        <h1 className="text-center">You dont have any ads</h1>
+      
+      }
       </div>
     </div>
 

@@ -2,7 +2,7 @@
 import { initializeApp } from "firebase/app";
 import {getAuth, GoogleAuthProvider,signOut } from "firebase/auth"; 
 import {connectStorageEmulator, getStorage} from 'firebase/storage'
-import { collection, getDocs, getFirestore, query, where } from "firebase/firestore"; 
+import { collection, getDocs, getFirestore, query, where,  deleteDoc, doc } from "firebase/firestore"; 
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_APIKEY,
@@ -74,6 +74,19 @@ const fetchUserAdsFromFirestore = async () => {
     return [];
   }
 };
+const deleteProductFromFirestore = async (productId) => {
+  try {
+    const productRef = doc(fireStore, "Products", productId);
+
+    await deleteDoc(productRef);
+
+    console.log(`Product with ID ${productId} deleted successfully`);
+    return true;
+  } catch (error) {
+    console.error("Error deleting product:", error);
+    return false;
+  }
+};
   
 
   export {
@@ -83,5 +96,6 @@ const fetchUserAdsFromFirestore = async () => {
     storage,
     fireStore,
     fetchFromFirestore,
-    fetchUserAdsFromFirestore
+    fetchUserAdsFromFirestore,
+deleteProductFromFirestore
   }

@@ -100,6 +100,7 @@ const Sell = (props) => {
                 description,
                 imageUrl,
                 userId: auth.user.uid,
+                isActive:true,
                 userName: auth.user.displayName || 'Anonymous',
                 createAt: new Date().toDateString(),
             });

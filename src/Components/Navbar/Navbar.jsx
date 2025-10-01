@@ -19,7 +19,9 @@ const Navbar = (props) => {
   return (
     <div>
            <nav className="fixed z-50 w-full  p-2 pl-3 pr-3 shadow-md bg-slate-100 border-b-4 border-solid border-b-white">
-                <img src={logo} alt="" className='w-12 ' />
+            <Link to="/">
+                 <img src={logo} alt="" className='w-12 ' />
+            </Link>
                 <div className='relative location-search  ml-5'>
                     <img src={search} alt="" className='absolute top-4 left-2 w-5' />
                     <input placeholder='Search city, area, or locality...' className='w-[50px] sm:w-[150px] md:w-[250] lg:w-[270px] p-3 pl-8 pr-8 border-black border-solid border-2 rounded-md placeholder:text-ellipsis focus:outline-none focus:border-teal-300' type="text" />
